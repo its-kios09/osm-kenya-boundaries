@@ -1,0 +1,86 @@
+{
+  "name": "osm-kenya-boundaries",
+  "version": "1.0.0",
+  "description": "Complete Kenya administrative boundaries data (47 Counties, 290+ Constituencies, 1450+ Wards) with TypeScript support",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.js",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "prepare": "husky",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml}": [
+      "prettier --write"
+    ]
+  },
+  "keywords": [
+    "kenya",
+    "osm",
+    "openstreetmap",
+    "boundaries",
+    "counties",
+    "constituencies",
+    "wards",
+    "administrative",
+    "geography",
+    "geospatial",
+    "africa",
+    "typescript"
+  ],
+  "author": "its-kios09",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/its-kios09/osm-kenya-boundaries.git"
+  },
+  "bugs": {
+    "url": "https://github.com/its-kios09/osm-kenya-boundaries/issues"
+  },
+  "homepage": "https://github.com/its-kios09/osm-kenya-boundaries#readme",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/its-kios09"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^18.4.3",
+    "@commitlint/config-conventional": "^18.4.3",
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.50.0",
+    "husky": "^8.0.3",
+    "jest": "^29.7.0",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.0.3",
+    "ts-jest": "^29.1.1",
+    "tsup": "^7.2.0",
+    "typescript": "^5.2.2"
+  }
+}

@@ -1,0 +1,71 @@
+name: 📊 Data Update
+description: Report incorrect or outdated administrative data
+title: "[DATA] "
+labels: ["data", "needs-verification"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help us keep the data accurate! Report any incorrect or outdated information.
+
+  - type: dropdown
+    id: level
+    attributes:
+      label: Administrative Level
+      description: What level of data needs updating?
+      options:
+        - County
+        - Constituency
+        - Ward
+        - Multiple levels
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: Location Name
+      description: Which county/constituency/ward has incorrect data?
+      placeholder: "e.g., Nairobi, Westlands, Kilimani"
+    validations:
+      required: true
+
+  - type: textarea
+    id: current-data
+    attributes:
+      label: Current (Incorrect) Data
+      description: What is the current data that's incorrect?
+      placeholder: Currently shows...
+    validations:
+      required: true
+
+  - type: textarea
+    id: correct-data
+    attributes:
+      label: Correct Data
+      description: What should it be?
+      placeholder: Should be...
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: Official Source
+      description: Please provide the official source for this correction
+      placeholder: |
+        - IEBC official website: [link]
+        - KNBS data: [link]
+        - Government gazette: [link]
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Information
+      description: Any other relevant information
+    validations:
+      required: false
