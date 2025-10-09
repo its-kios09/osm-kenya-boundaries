@@ -260,10 +260,6 @@ describe("Constituency Functions", () => {
   });
 });
 
-// ============================================
-// SUB-COUNTY FUNCTION TESTS
-// ============================================
-
 describe("Sub-County Functions", () => {
   describe("getAllSubCounties", () => {
     test("should return all sub-counties", () => {
