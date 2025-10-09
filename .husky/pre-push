@@ -1,0 +1,9 @@
+echo "🎣 Running pre-push checks..."
+
+# Run tests
+npm test
+
+# Run build
+npm run build
+
+echo "✅ Pre-push checks passed!"
