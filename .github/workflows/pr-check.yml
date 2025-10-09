@@ -19,20 +19,42 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: "20.x"
-          cache: "yarn"
+          # Remove cache to prevent Yarn version conflicts
       - name: Enable Corepack
         run: corepack enable
       - name: Install dependencies
         run: yarn install --immutable
       - name: Check commit messages
         run: |
-          git log --format=%B origin/main..HEAD | grep -v "^$" | while read msg; do
+          # Get the base branch (usually main)
+          BASE_REF="${{ github.event.pull_request.base.ref }}"
+
+          # Check each commit message
+          INVALID_FOUND=false
+          while IFS= read -r msg; do
+            # Skip empty messages
+            if [ -z "$msg" ]; then
+              continue
+            fi
+            
+            # Check if message follows conventional commits
             if ! echo "$msg" | grep -qE "^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert)(\(.+\))?: .+"; then
               echo "❌ Invalid commit message format: $msg"
-              echo "Please use conventional commits format: type(scope): message"
-              exit 1
+              INVALID_FOUND=true
             fi
-          done
+          done < <(git log --format=%s "origin/$BASE_REF..HEAD")
+
+          if [ "$INVALID_FOUND" = true ]; then
+            echo ""
+            echo "Please use conventional commits format: type(scope): message"
+            echo "Examples:"
+            echo "  feat: add new feature"
+            echo "  fix(api): resolve bug in endpoint"
+            echo "  docs: update README"
+            exit 1
+          fi
+
+          echo "✅ All commit messages follow conventional commits format"
       - name: Run all checks
         run: |
           yarn lint
