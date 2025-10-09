@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - "**.md"
-      - "LICENSE"
-      - ".gitignore"
+      - '**.md'
+      - 'LICENSE'
+      - '.gitignore'
 
 jobs:
   release:
@@ -49,36 +49,28 @@ jobs:
         run: |
           CURRENT_VERSION=$(node -p "require('./package.json').version")
           PACKAGE_NAME=$(node -p "require('./package.json').name")
-
+          
           echo "Current version: $CURRENT_VERSION"
           echo "Package name: $PACKAGE_NAME"
-
+          
           # Check if tag exists
           if git rev-parse "v$CURRENT_VERSION" >/dev/null 2>&1; then
             echo "⚠️ Tag v$CURRENT_VERSION already exists. Skipping release."
             echo "skip=true" >> $GITHUB_OUTPUT
             exit 0
           fi
-
+          
           # Check if version exists on npm (with better error handling)
           if npm view "$PACKAGE_NAME@$CURRENT_VERSION" version >/dev/null 2>&1; then
             echo "⚠️ Version $CURRENT_VERSION already published to npm. Skipping release."
             echo "skip=true" >> $GITHUB_OUTPUT
             exit 0
           fi
-
+          
           echo "✅ Ready to publish v$CURRENT_VERSION"
           echo "skip=false" >> $GITHUB_OUTPUT
           echo "version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
           echo "package_name=$PACKAGE_NAME" >> $GITHUB_OUTPUT
-
-      - name: Install GitHub CLI
-        if: steps.check.outputs.skip == 'false'
-        run: |
-          type -p gh >/dev/null || curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
-          sudo apt update
-          sudo apt install gh -y
 
       - name: Publish to npm
         if: steps.check.outputs.skip == 'false'
@@ -96,20 +88,20 @@ jobs:
         run: |
           VERSION="${{ steps.check.outputs.version }}"
           PACKAGE_NAME="${{ steps.check.outputs.package_name }}"
-
+          
           # Configure git
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
+          
           # Create and push tag
           echo "Creating tag v$VERSION..."
           git tag -a "v$VERSION" -m "Release v$VERSION"
           git push origin "v$VERSION"
           echo "✅ Tag created and pushed"
-
+          
           # Get previous tag for changelog
           PREVIOUS_TAG=$(git describe --tags --abbrev=0 "v$VERSION^" 2>/dev/null || git describe --tags --abbrev=0 --always 2>/dev/null || echo "")
-
+          
           # Generate changelog
           if [ -z "$PREVIOUS_TAG" ]; then
             echo "No previous tag found, generating full changelog..."
@@ -118,28 +110,28 @@ jobs:
             echo "Generating changelog from $PREVIOUS_TAG to HEAD..."
             CHANGELOG=$(git log "$PREVIOUS_TAG..HEAD" --oneline --pretty=format:"- %s (%h)" --no-merges)
           fi
-
+          
           # Create release notes
           cat > release_notes.md << EOF
           ## 🚀 What's Changed
-
+          
           $CHANGELOG
-
+          
           ## 📦 Installation
-
+          
           \`\`\`bash
           npm install $PACKAGE_NAME@$VERSION
           # or
           yarn add $PACKAGE_NAME@$VERSION
           \`\`\`
-
+          
           **Full Changelog**: https://github.com/\${{ github.repository }}/compare/$PREVIOUS_TAG...v$VERSION
           EOF
-
+          
           # Create GitHub release
           echo "Creating GitHub release..."
           gh release create "v$VERSION" \
             --title "v$VERSION" \
             --notes-file release_notes.md
-
+          
           echo "✅ GitHub release created successfully"
