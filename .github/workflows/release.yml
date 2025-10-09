@@ -76,6 +76,7 @@ jobs:
         if: steps.check.outputs.skip == 'false'
         run: |
           echo "Publishing to npm..."
+          npm config set //registry.npmjs.org/:_authToken=$NODE_AUTH_TOKEN
           npm publish --provenance --access public
           echo "✅ Published to npm successfully"
         env:
