@@ -19,9 +19,10 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: ${{ matrix.node-version }}
-          cache: "yarn"
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Enable Corepack and setup Yarn
+        run: |
+          corepack enable
+          corepack prepare yarn@4.9.4 --activate
       - name: Install dependencies
         run: yarn install --immutable
       - name: Run tests
@@ -42,9 +43,10 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: "20.x"
-          cache: "yarn"
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Enable Corepack and setup Yarn
+        run: |
+          corepack enable
+          corepack prepare yarn@4.9.4 --activate
       - name: Install dependencies
         run: yarn install --immutable
       - name: Check formatting
