@@ -15,25 +15,46 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Fetch base branch
+        run: |
+          git fetch origin ${{ github.event.pull_request.base.ref }}:refs/remotes/origin/${{ github.event.pull_request.base.ref }}
+
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
           node-version: "20.x"
-          # Remove cache to prevent Yarn version conflicts
+
       - name: Enable Corepack
         run: corepack enable
+
       - name: Install dependencies
         run: yarn install --immutable
+
       - name: Check commit messages
         run: |
-          # Get the base branch (usually main)
           BASE_REF="${{ github.event.pull_request.base.ref }}"
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
 
-          # Check each commit message
+          echo "Checking commits between $BASE_SHA and HEAD"
+          echo ""
+
           INVALID_FOUND=false
+          COMMIT_COUNT=0
+
+          # Use the base SHA instead of branch name for more reliability
           while IFS= read -r msg; do
             # Skip empty messages
             if [ -z "$msg" ]; then
+              continue
+            fi
+            
+            COMMIT_COUNT=$((COMMIT_COUNT + 1))
+            
+            # Skip merge commits
+            if echo "$msg" | grep -qE "^Merge (branch|pull request|remote-tracking branch|[0-9a-f]{7,40} into)"; then
+              echo "ℹ️  Skipping merge commit: $msg"
               continue
             fi
             
@@ -41,20 +62,32 @@ jobs:
             if ! echo "$msg" | grep -qE "^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert)(\(.+\))?: .+"; then
               echo "❌ Invalid commit message format: $msg"
               INVALID_FOUND=true
+            else
+              echo "✅ Valid: $msg"
             fi
-          done < <(git log --format=%s "origin/$BASE_REF..HEAD")
+          done < <(git log --format=%s "$BASE_SHA..HEAD")
+
+          echo ""
+          echo "Checked $COMMIT_COUNT commit(s)"
 
           if [ "$INVALID_FOUND" = true ]; then
             echo ""
+            echo "❌ Some commit messages do not follow conventional commits format"
+            echo ""
             echo "Please use conventional commits format: type(scope): message"
+            echo ""
             echo "Examples:"
             echo "  feat: add new feature"
+            echo "  feat(api): add new endpoint"
             echo "  fix(api): resolve bug in endpoint"
             echo "  docs: update README"
+            echo "  refactor: improve code structure"
+            echo "  test: add unit tests"
             exit 1
           fi
 
           echo "✅ All commit messages follow conventional commits format"
+
       - name: Run all checks
         run: |
           yarn lint
